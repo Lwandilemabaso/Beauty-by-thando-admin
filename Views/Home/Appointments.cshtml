@@ -1,0 +1,194 @@
+﻿@model IEnumerable<BeautyByThandoAdmin.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Appointments";
+
+    var appointments = Model.ToList();
+    var totalAppointments = appointments.Count;
+    var pendingAppointments = appointments.Count(a => a.Status == "Pending");
+    var confirmedAppointments = appointments.Count(a => a.Status == "Confirmed");
+    var cancelledAppointments = appointments.Count(a => a.Status == "Cancelled");
+}
+
+<div class="appointments-page">
+
+    <div class="appointments-page-header">
+        <div>
+            <p class="page-eyebrow">BEAUTY BY THANDO</p>
+            <h1>Appointments</h1>
+            <p>Manage your client bookings and appointment schedule.</p>
+        </div>
+
+        <div>
+            <a asp-action="CreateAppointment" class="btn btn-primary">
+                + Add Appointment
+            </a>
+
+            <div class="appointment-total">
+                <span>Total bookings</span>
+                <strong>@totalAppointments</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPOINTMENT SUMMARY -->
+    <section class="appointment-summary">
+
+        <div class="appointment-summary-card">
+            <span>All appointments</span>
+            <strong>@totalAppointments</strong>
+        </div>
+
+        <div class="appointment-summary-card">
+            <span>Pending</span>
+            <strong>@pendingAppointments</strong>
+        </div>
+
+        <div class="appointment-summary-card">
+            <span>Confirmed</span>
+            <strong>@confirmedAppointments</strong>
+        </div>
+
+        <div class="appointment-summary-card">
+            <span>Cancelled</span>
+            <strong>@cancelledAppointments</strong>
+        </div>
+
+    </section>
+
+    <!-- SEARCH AND FILTERS -->
+    <section class="appointment-management">
+
+        <div class="appointment-toolbar">
+            <div>
+                <h2>All Bookings</h2>
+                <p>View and manage your client appointments.</p>
+            </div>
+
+            <input type="search"
+                   id="appointmentSearch"
+                   placeholder="Search client or service..." />
+        </div>
+
+        <div class="appointment-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="Pending">Pending</button>
+            <button class="filter-btn" data-filter="Confirmed">Confirmed</button>
+            <button class="filter-btn" data-filter="Cancelled">Cancelled</button>
+        </div>
+
+        <!-- APPOINTMENTS TABLE -->
+        <div class="appointment-table-wrapper">
+
+            <table class="appointment-table" id="appointmentTable">
+
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Phone</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Deposit</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (appointments.Any())
+                    {
+                        @foreach (var appointment in appointments)
+                        {
+                            <tr data-status="@appointment.Status">
+
+                                <td>@appointment.ClientName</td>
+
+                                <td>@appointment.PhoneNumber</td>
+
+                                <td>@appointment.Service</td>
+
+                                <td>@appointment.AppointmentDate.ToString("dd MMM yyyy")</td>
+
+                                <td>@appointment.AppointmentTime</td>
+
+                                <td>
+                                    R @appointment.DepositAmount.ToString("N2")
+                                    -
+                                    @(appointment.DepositPaid ? "Paid" : "Pending")
+                                </td>
+
+                                <td>
+                                    <span class="appointment-status @appointment.Status.ToLower()">
+                                        @appointment.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-action="AppointmentDetails"
+                                       asp-route-id="@appointment.Id"
+                                       class="btn btn-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" style="text-align:center; padding:35px;">
+                                No appointments have been booked yet.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("appointmentSearch");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const appointmentRows = document.querySelectorAll("#appointmentTable tbody tr[data-status]");
+
+        let activeFilter = "all";
+
+        function filterAppointments() {
+            const searchText = searchInput.value.toLowerCase();
+
+            appointmentRows.forEach(row => {
+                const rowText = row.textContent.toLowerCase();
+                const status = row.getAttribute("data-status").toLowerCase();
+
+                const matchesSearch = rowText.includes(searchText);
+                const matchesFilter =
+                    activeFilter === "all" || status === activeFilter;
+
+                row.style.display =
+                    matchesSearch && matchesFilter ? "" : "none";
+            });
+        }
+
+        searchInput.addEventListener("input", filterAppointments);
+
+        filterButtons.forEach(button => {
+            button.addEventListener("click", function () {
+                activeFilter = this.getAttribute("data-filter").toLowerCase();
+
+                filterButtons.forEach(btn => btn.classList.remove("active"));
+                this.classList.add("active");
+
+                filterAppointments();
+            });
+        });
+    </script>
+}

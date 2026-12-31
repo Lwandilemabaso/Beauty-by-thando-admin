@@ -1,0 +1,95 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="appointments-page">
+
+    <div class="appointments-page-header">
+        <div>
+            <p class="page-eyebrow">BEAUTY BY THANDO</p>
+            <h1>Dashboard</h1>
+            <p>Welcome to your appointment management dashboard.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <p>Total Appointments</p>
+            <h2>@ViewBag.TotalAppointments</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Appointments</p>
+            <h2>@ViewBag.PendingAppointments</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Confirmed Appointments</p>
+            <h2>@ViewBag.ConfirmedAppointments</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Cancelled Appointments</p>
+            <h2>@ViewBag.CancelledAppointments</h2>
+        </div>
+
+    </div>
+
+    <div class="appointment-management">
+        <h2>Appointment Management</h2>
+        <p>View and manage your client bookings.</p>
+
+        <a asp-controller="Home"
+           asp-action="Appointments"
+           class="btn btn-primary">
+            View Appointments
+        </a>
+    </div>
+
+    <div class="appointment-management mt-4">
+
+        <h2>Upcoming Appointments</h2>
+        <p>Your next five scheduled client bookings.</p>
+
+        @{
+            var upcomingAppointments = ViewBag.UpcomingAppointments
+                as List<BeautyByThandoAdmin.Models.Appointment>;
+        }
+
+        @if (upcomingAppointments != null && upcomingAppointments.Any())
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var appointment in upcomingAppointments)
+                        {
+                            <tr>
+                                <td>@appointment.ClientName</td>
+                                <td>@appointment.Service</td>
+                                <td>@appointment.AppointmentDate.ToString("dd MMM yyyy")</td>
+                                <td>@appointment.AppointmentTime</td>
+                                <td>@appointment.Status</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p>No upcoming appointments at the moment.</p>
+        }
+
+    </div>
+
+</div>

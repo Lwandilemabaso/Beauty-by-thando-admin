@@ -1,0 +1,88 @@
+﻿@model BeautyByThandoAdmin.Models.Appointment
+
+@{
+    ViewData["Title"] = "Add Appointment";
+}
+
+<div class="appointments-page">
+
+    <div class="appointments-page-header">
+        <div>
+            <p class="page-eyebrow">BEAUTY BY THANDO</p>
+            <h1>Add Appointment</h1>
+            <p>Enter the client's details and appointment information.</p>
+        </div>
+    </div>
+
+    <section class="appointment-management">
+
+        <form asp-action="CreateAppointment" method="post">
+
+            <div class="form-group">
+                <label asp-for="ClientName">Client Name</label>
+                <input asp-for="ClientName" class="form-control" placeholder="Enter client's full name" />
+                <span asp-validation-for="ClientName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhoneNumber">Phone Number</label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="Enter phone number" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Service">Service</label>
+                <select asp-for="Service" class="form-control">
+                    <option value="">Select a service</option>
+                    <option>Classic Lashes</option>
+                    <option>Hybrid Lashes</option>
+                    <option>Volume Lashes</option>
+                    <option>Stacy Lashes</option>
+                    <option>Brow Wax</option>
+                    <option>Brow Thread</option>
+                    <option>Brow Tint</option>
+                    <option>Brow Lamination</option>
+                </select>
+                <span asp-validation-for="Service" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AppointmentDate">Appointment Date</label>
+                <input asp-for="AppointmentDate" type="date" class="form-control" />
+                <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AppointmentTime">Appointment Time</label>
+                <input asp-for="AppointmentTime" type="time" class="form-control" />
+                <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ServicePrice">Service Price (R)</label>
+                <input asp-for="ServicePrice" type="number" step="0.01" min="0" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DepositAmount">Deposit Amount (R)</label>
+                <input asp-for="DepositAmount" type="number" step="0.01" min="0" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SpecialNotes">Special Notes</label>
+                <textarea asp-for="SpecialNotes" class="form-control" placeholder="Optional notes about the appointment"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Appointment
+            </button>
+
+            <a asp-action="Appointments" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </section>
+
+</div>

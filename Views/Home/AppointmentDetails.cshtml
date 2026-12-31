@@ -1,0 +1,146 @@
+﻿@model BeautyByThandoAdmin.Models.Appointment
+
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="appointments-page">
+
+    <div class="appointments-page-header">
+        <div>
+            <p class="page-eyebrow">BEAUTY BY THANDO</p>
+            <h1>Appointment Details</h1>
+            <p>View and manage the client's booking information.</p>
+        </div>
+
+        <a asp-action="Appointments" class="btn btn-secondary">
+            Back to Appointments
+        </a>
+    </div>
+
+    <section class="appointment-management">
+
+        <h2>Client Information</h2>
+
+        <p><strong>Client Name:</strong> @Model.ClientName</p>
+        <p><strong>Phone Number:</strong> @Model.PhoneNumber</p>
+
+        <hr />
+
+        <h2>Appointment Information</h2>
+
+        <p><strong>Service:</strong> @Model.Service</p>
+        <p><strong>Appointment Date:</strong> @Model.AppointmentDate.ToString("dd MMMM yyyy")</p>
+        <p><strong>Appointment Time:</strong> @Model.AppointmentTime</p>
+        <p><strong>Service Price:</strong> R @Model.ServicePrice.ToString("N2")</p>
+
+        <hr />
+
+        <h2>Payment Information</h2>
+
+        <p><strong>Deposit Amount:</strong> R @Model.DepositAmount.ToString("N2")</p>
+
+        <p>
+            <strong>Deposit Status:</strong>
+            @(Model.DepositPaid ? "Paid" : "Pending")
+        </p>
+
+        @if (!Model.DepositPaid)
+        {
+            <form asp-action="MarkDepositAsPaid"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <button type="submit" class="btn btn-primary">
+                    Mark Deposit as Paid
+                </button>
+
+            </form>
+        }
+        else
+        {
+            <p class="text-success">
+                Deposit has been verified and paid.
+            </p>
+        }
+
+        <hr />
+
+        <h2>Booking Status</h2>
+
+        <p><strong>Status:</strong> @Model.Status</p>
+
+        <a asp-action="EditAppointment"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            Edit Appointment
+        </a>
+
+        @if (Model.Status != "Cancelled")
+        {
+            <form asp-action="CancelAppointment"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                <button type="submit" class="btn btn-danger">
+                    Cancel Appointment
+                </button>
+
+            </form>
+        }
+        else
+        {
+            <p class="text-danger">
+                This appointment has been cancelled.
+            </p>
+
+            <form asp-action="RestoreAppointment"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <button type="submit" class="btn btn-primary">
+                    Restore Appointment
+                </button>
+
+            </form>
+        }
+
+        @if (Model.Status == "Pending" && Model.DepositPaid)
+        {
+            <form asp-action="ConfirmAppointment"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <button type="submit" class="btn btn-primary">
+                    Confirm Appointment
+                </button>
+
+            </form>
+        }
+        else if (Model.Status == "Pending" && !Model.DepositPaid)
+        {
+            <p class="text-warning">
+                Verify the deposit before confirming this appointment.
+            </p>
+        }
+        else if (Model.Status == "Confirmed")
+        {
+            <p class="text-success">
+                This appointment is confirmed.
+            </p>
+        }
+
+        <hr />
+
+        <h2>Special Notes</h2>
+
+        <p>
+            @(string.IsNullOrWhiteSpace(Model.SpecialNotes)
+                ? "No special notes."
+                : Model.SpecialNotes)
+        </p>
+
+    </section>
+
+</div>
